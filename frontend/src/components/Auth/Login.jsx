@@ -12,13 +12,13 @@ const Login = () => {
   const [password, setPassword] = useState("");
   const [role, setRole] = useState("");
 
-  const { isAuthorized, setIsAuthorized } = useContext(Context);
+  const { isAuthorized, setIsAuthorized, setUser } = useContext(Context);
 
   const handleLogin = async (e) => {
     e.preventDefault();
     try {
       const { data } = await axios.post(
-        "http://localhost:4000/api/v1/user/login",
+        "/api/v1/user/login",
         { email, password, role },
         {
           headers: {
@@ -31,9 +31,10 @@ const Login = () => {
       setEmail("");
       setPassword("");
       setRole("");
+      setUser(data.user);
       setIsAuthorized(true);
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Request failed. Please try again.");
     }
   };
 
@@ -46,10 +47,10 @@ const Login = () => {
       <section className="authPage">
         <div className="container">
           <div className="header">
-            <img src="/careerconnect-black.png" alt="logo" />
+            <strong style={{color:"#245444",fontSize:36,letterSpacing:"-1px"}}>TalentHive</strong>
             <h3>Login to your account</h3>
           </div>
-          <form>
+          <form onSubmit={handleLogin}>
             <div className="inputTag">
               <label>Login As</label>
               <div>
@@ -86,7 +87,7 @@ const Login = () => {
                 <RiLock2Fill />
               </div>
             </div>
-            <button type="submit" onClick={handleLogin}>
+            <button type="submit">
               Login
             </button>
             <Link to={"/register"}>Register Now</Link>

@@ -11,7 +11,7 @@ function Footer() {
 <div>&copy; All Rights Reserved by Harsh.</div>
 <div>
   <Link to={'https://github.com/harshkharb02'} target='github'><FaGithub></FaGithub></Link>
-  <Link to={''} target='leetcode'><SiLeetcode></SiLeetcode></Link>
+
   <Link to={'https://www.linkedin.com/in/harshkharb124/'} target='linkedin'><FaLinkedin></FaLinkedin></Link>
   <Link to={'https://www.instagram.com/harshkharb24/'} target='instagram'><RiInstagramFill></RiInstagramFill></Link>
 </div>

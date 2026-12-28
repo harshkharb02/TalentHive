@@ -8,7 +8,7 @@ export const register = catchAsyncErrors(async (req, res, next) => {
   if (!name || !email || !phone || !password || !role) {
     return next(new ErrorHandler("Please fill full form !"));
   }
-  const isEmail = await User.findOne({ email });
+  const isEmail = await User.findOne({ email: String(email).trim().toLowerCase() });
   if (isEmail) {
     return next(new ErrorHandler("Email already registered !"));
   }
@@ -19,7 +19,7 @@ export const register = catchAsyncErrors(async (req, res, next) => {
     password,
     role,
   });
-  sendToken(user, 201, res, "User Registered Sucessfully !");
+  sendToken(user, 201, res, "User Registered Successfully !");
 });
 
 export const login = catchAsyncErrors(async (req, res, next) => {
@@ -27,7 +27,7 @@ export const login = catchAsyncErrors(async (req, res, next) => {
   if (!email || !password || !role) {
     return next(new ErrorHandler("Please provide email ,password and role !"));
   }
-  const user = await User.findOne({ email }).select("+password");
+  const user = await User.findOne({ email: String(email).trim().toLowerCase() }).select("+password");
   if (!user) {
     return next(new ErrorHandler("Invalid Email Or Password.", 400));
   }
@@ -40,14 +40,14 @@ export const login = catchAsyncErrors(async (req, res, next) => {
       new ErrorHandler(`User with provided email and ${role} not found !`, 404)
     );
   }
-  sendToken(user, 201, res, "User Logged In Sucessfully !");
+  sendToken(user, 201, res, "User Logged In Successfully !");
 });
 
 export const logout = catchAsyncErrors(async (req, res, next) => {
   res
     .status(201)
     .cookie("token", "", {
-      httpOnly: true,
+      httpOnly: true, sameSite: "lax", secure: Boolean(process.env.VERCEL) || process.env.NODE_ENV === "production",
       expires: new Date(Date.now()),
     })
     .json({

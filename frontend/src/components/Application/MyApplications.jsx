@@ -18,23 +18,23 @@ const MyApplications = () => {
     try {
       if (user && user.role === "Employer") {
         axios
-          .get("http://localhost:4000/api/v1/application/employer/getall", {
+          .get("/api/v1/application/employer/getall", {
             withCredentials: true,
           })
           .then((res) => {
             setApplications(res.data.applications);
-          });
+          }).catch(()=>toast.error("Could not load applications."));
       } else {
         axios
-          .get("http://localhost:4000/api/v1/application/jobseeker/getall", {
+          .get("/api/v1/application/jobseeker/getall", {
             withCredentials: true,
           })
           .then((res) => {
             setApplications(res.data.applications);
-          });
+          }).catch(()=>toast.error("Could not load applications."));
       }
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Request failed. Please try again.");
     }
   }, [isAuthorized]);
 
@@ -45,7 +45,7 @@ const MyApplications = () => {
   const deleteApplication = (id) => {
     try {
       axios
-        .delete(`http://localhost:4000/api/v1/application/delete/${id}`, {
+        .delete(`/api/v1/application/delete/${id}`, {
           withCredentials: true,
         })
         .then((res) => {
@@ -53,9 +53,9 @@ const MyApplications = () => {
           setApplications((prevApplication) =>
             prevApplication.filter((application) => application._id !== id)
           );
-        });
+        }).catch(()=>toast.error("Could not withdraw application."));
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Request failed. Please try again.");
     }
   };
 
@@ -131,7 +131,7 @@ const JobSeekerCard = ({ element, deleteApplication, openModal }) => {
   return (
     <>
       <div className="job_seeker_card">
-        <div className="detail">
+        <div className="detail"><p><span>Job:</span> {element.jobTitle}</p>
           <p>
             <span>Name:</span> {element.name}
           </p>
@@ -149,11 +149,7 @@ const JobSeekerCard = ({ element, deleteApplication, openModal }) => {
           </p>
         </div>
         <div className="resume">
-          <img
-            src={element.resume.url}
-            alt="resume"
-            onClick={() => openModal(element.resume.url)}
-          />
+          <a href={`/api/v1/application/resume/${element._id}`} download>Download résumé</a>
         </div>
         <div className="btn_area">
           <button onClick={() => deleteApplication(element._id)}>
@@ -169,7 +165,7 @@ const EmployerCard = ({ element, openModal }) => {
   return (
     <>
       <div className="job_seeker_card">
-        <div className="detail">
+        <div className="detail"><p><span>Job:</span> {element.jobTitle}</p>
           <p>
             <span>Name:</span> {element.name}
           </p>
@@ -187,11 +183,7 @@ const EmployerCard = ({ element, openModal }) => {
           </p>
         </div>
         <div className="resume">
-          <img
-            src={element.resume.url}
-            alt="resume"
-            onClick={() => openModal(element.resume.url)}
-          />
+          <a href={`/api/v1/application/resume/${element._id}`} download>Download résumé</a>
         </div>
       </div>
     </>

@@ -12,14 +12,14 @@ const JobDetails = () => {
 
   useEffect(() => {
     axios
-      .get(`http://localhost:4000/api/v1/job/${id}`, {
+      .get(`/api/v1/job/${id}`, {
         withCredentials: true,
       })
       .then((res) => {
         setJob(res.data.job);
       })
       .catch((error) => {
-        navigateTo("/notfound");
+        navigateTo("/job/getall");
       });
   }, []);
 

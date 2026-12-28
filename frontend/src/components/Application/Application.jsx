@@ -18,6 +18,7 @@ const Application = () => {
   // Function to handle file input changes
   const handleFileChange = (event) => {
     const resume = event.target.files[0];
+    if (resume?.size > 3145728) {event.target.value="";setResume(null);toast.error("Maximum file size is 3 MB.");return;}
     setResume(resume);
   };
 
@@ -35,7 +36,7 @@ const Application = () => {
 
     try {
       const { data } = await axios.post(
-        "http://localhost:4000/api/v1/application/post",
+        "/api/v1/application/post",
         formData,
         {
           withCredentials: true,
@@ -51,9 +52,9 @@ const Application = () => {
       setAddress("");
       setResume("");
       toast.success(data.message);
-      navigateTo("/job/getall");
+      navigateTo("/applications/me");
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Request failed. Please try again.");
     }
   };
 
@@ -99,11 +100,11 @@ const Application = () => {
             <label
               style={{ textAlign: "start", display: "block", fontSize: "20px" }}
             >
-              Select Resume
+              Résumé (PDF, JPEG or PNG, up to 3 MB)
             </label>
             <input
               type="file"
-              accept=".pdf, .jpg, .png"
+              required accept=".pdf,.jpg,.jpeg,.png"
               onChange={handleFileChange}
               style={{ width: "100%" }}
             />

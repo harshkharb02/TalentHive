@@ -89,14 +89,14 @@ export const updateJob = catchAsyncErrors(async (req, res, next) => {
     );
   }
   const { id } = req.params;
-  let job = await Job.findById(id);
+  const job = await Job.findOne({ _id: id, postedBy: req.user._id });
   if (!job) {
     return next(new ErrorHandler("OOPS! Job not found.", 404));
   }
-  job = await Job.findByIdAndUpdate(id, req.body, {
-    new: true,
+  const fields = ["title","category","description","country","location","city","expired","salaryFrom","salaryTo","fixedSalary"];
+  const change = Object.fromEntries(fields.filter(k=>Object.hasOwn(req.body,k)).map(k=>[k,req.body[k]]));
+  await Job.updateOne({ _id:id, postedBy:req.user._id }, { $set: change }, {
     runValidators: true,
-    useFindAndModify: false,
   });
   res.status(200).json({
     success: true,
@@ -112,7 +112,7 @@ export const deleteJob = catchAsyncErrors(async (req, res, next) => {
     );
   }
   const { id } = req.params;
-  const job = await Job.findById(id);
+  const job = await Job.findOne({ _id: id, postedBy: req.user._id });
   if (!job) {
     return next(new ErrorHandler("OOPS! Job not found.", 404));
   }
@@ -126,7 +126,7 @@ export const deleteJob = catchAsyncErrors(async (req, res, next) => {
 export const getSingleJob = catchAsyncErrors(async (req, res, next) => {
   const { id } = req.params;
   try {
-    const job = await Job.findById(id);
+    const job = await Job.findOne({ _id: id, expired:false });
     if (!job) {
       return next(new ErrorHandler("Job not found.", 404));
     }

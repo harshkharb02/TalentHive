@@ -1,17 +1,13 @@
-import mongoose from "mongoose"; //just mongoose import!
-import dotenv from "dotenv"
-dotenv.config()
+import mongoose from "mongoose";
 
-//Database connection here!
- const dbConnection  = ()=>{
-    mongoose.connect(process.env.DB_URL,{
-       dbName: "Job_Portal"
-
-    }).then(()=>{ //agar connect ho jaye toh!
-       console.log("MongoDB Connected Sucessfully !")
-    }).catch((error)=>{
-        console.log(`Failed to connect ${error}`)
-    })
-    
+let connecting;
+export default async function dbConnection() {
+  if (mongoose.connection.readyState === 1) return;
+  if (!process.env.DB_URL) throw new Error("Database configuration missing");
+  if (!connecting) {
+    connecting = mongoose.connect(process.env.DB_URL, {
+      dbName: "Job_Portal", maxPoolSize: 5, serverSelectionTimeoutMS: 8000
+    }).finally(() => { connecting = undefined; });
+  }
+  return connecting;
 }
-export default dbConnection;

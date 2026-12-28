@@ -19,11 +19,12 @@ import MyJobs from "./components/Job/MyJobs";
 
 const App = () => {
   const { isAuthorized, setIsAuthorized, setUser } = useContext(Context);
+  const [ready,setReady]=React.useState(false);
   useEffect(() => {
     const fetchUser = async () => {
       try {
         const response = await axios.get(
-          "http://localhost:4000/api/v1/user/getuser",
+          "/api/v1/user/getuser",
           {
             withCredentials: true,
           }
@@ -32,10 +33,11 @@ const App = () => {
         setIsAuthorized(true);
       } catch (error) {
         setIsAuthorized(false);
-      }
+      } finally { setReady(true); }
     };
     fetchUser();
-  }, [isAuthorized]);
+  }, []);
+  if (!ready) return <p style={{padding:"3rem",textAlign:"center"}}>Opening TalentHive…</p>;
 
   return (
     <>

@@ -2,7 +2,7 @@ import { catchAsyncErrors } from "../middlewares/catchAsyncError.js";
 import ErrorHandler from "../middlewares/error.js";
 import { Application } from "../models/applicationSchema.js";
 import { Job } from "../models/jobSchema.js";
-import cloudinary from "cloudinary";
+
 
 export const postApplication = catchAsyncErrors(async (req, res, next) => {
   const { role } = req.user;
@@ -16,23 +16,12 @@ export const postApplication = catchAsyncErrors(async (req, res, next) => {
   }
 
   const { resume } = req.files;
-  const allowedFormats = ["image/png", "image/jpeg", "image/webp"];
-  if (!allowedFormats.includes(resume.mimetype)) {
-    return next(
-      new ErrorHandler("Invalid file type. Please upload a PNG file.", 400)
-    );
-  }
-  const cloudinaryResponse = await cloudinary.uploader.upload(
-    resume.tempFilePath
-  );
-
-  if (!cloudinaryResponse || cloudinaryResponse.error) {
-    console.error(
-      "Cloudinary Error:",
-      cloudinaryResponse.error || "Unknown Cloudinary error"
-    );
-    return next(new ErrorHandler("Failed to upload Resume to Cloudinary", 500));
-  }
+  if (!resume?.data?.length || resume.truncated) return next(new ErrorHandler("Upload a résumé of up to 3 MB."));
+  const bytes=resume.data;
+  const extension=bytes.subarray(0,5).toString()==="%PDF-" ? "pdf"
+    : bytes.subarray(0,8).toString("hex")==="89504e470d0a1a0a" ? "png"
+    : bytes.subarray(0,3).toString("hex")==="ffd8ff" ? "jpg" : null;
+  if (!extension) return next(new ErrorHandler("Please upload a PDF, PNG or JPEG."));
   const { name, email, coverLetter, phone, address, jobId } = req.body;
   const applicantID = {
     user: req.user._id,
@@ -42,7 +31,7 @@ export const postApplication = catchAsyncErrors(async (req, res, next) => {
     return next(new ErrorHandler("Job not found!", 404));
   }
   const jobDetails = await Job.findById(jobId);
-  if (!jobDetails) {
+  if (!jobDetails || jobDetails.expired) {
     return next(new ErrorHandler("Job not found!", 404));
   }
 
@@ -70,15 +59,12 @@ export const postApplication = catchAsyncErrors(async (req, res, next) => {
     address,
     applicantID,
     employerID,
-    resume: {
-      public_id: cloudinaryResponse.public_id,
-      url: cloudinaryResponse.secure_url,
-    },
+    job: jobDetails._id, jobTitle: jobDetails.title, resume: bytes, extension,
   });
   res.status(200).json({
     success: true,
     message: "Application Submitted!",
-    application,
+    id: application._id,
   });
 });
 
@@ -125,7 +111,7 @@ export const jobseekerDeleteApplication = catchAsyncErrors(
       );
     }
     const { id } = req.params;
-    const application = await Application.findById(id);
+    const application = await Application.findOne({_id:id,"applicantID.user":req.user._id});
     if (!application) {
       return next(new ErrorHandler("Application not found!", 404));
     }
@@ -136,3 +122,14 @@ export const jobseekerDeleteApplication = catchAsyncErrors(
     });
   }
 );
+
+
+export const downloadResume = catchAsyncErrors(async (req,res,next)=>{
+  const doc = await Application.findOne({
+    _id:req.params.id,
+    $or:[{"applicantID.user":req.user._id},{"employerID.user":req.user._id}]
+  }).select("+resume");
+  if (!doc?.resume || !doc.extension) return next(new ErrorHandler("Résumé unavailable.",404));
+  res.set("X-Content-Type-Options","nosniff");
+  res.attachment("resume."+doc.extension).type("application/octet-stream").send(doc.resume);
+});

@@ -1,68 +1,26 @@
-# Job Portal App with MERN Stack
+# TalentHive · MERN job portal
 
-A comprehensive job portal application built using the MERN (MongoDB, Express.js, React.js, Node.js) stack. This application allows users to browse job listings, apply for jobs, and manage their applications seamlessly.
+Employers can publish and manage vacancies and review applications. Job seekers can browse active jobs, submit a cover letter and résumé, and withdraw their applications. Both roles register with an email address and password. The app uses persistent MongoDB data and contains no seeded jobs.
 
-## Features
+## Deployment
 
-- **User Authentication:** Secure authentication using JWT (JSON Web Tokens) for both job seekers and employers.
-- **Job Listings:** Browse through a wide range of job listings fetched from MongoDB.
-- **Application Management:** Job seekers can manage their job applications, and employers can view and manage received applications.
-- **Responsive Design:** Ensures a seamless experience across all devices.
+Import the repository root as one Vercel project. Use the Other preset and let vercel.json build the Vite frontend and route /api/v1 to Express. Configure these server-side environment variables before deploying.
 
-## Technologies Used
+| Variable | Purpose |
+| --- | --- |
+| DB_URL | MongoDB connection URI for a user with read/write access to the Job_Portal database |
+| JWT_SECRET_KEY | A unique random signing key of at least 32 characters. Generate locally with `openssl rand -hex 32`. |
 
-- **Frontend:** React.js, React Router, Bootstrap
-- **Backend:** Node.js, Express.js, MongoDB
-- **Authentication:** JWT (JSON Web Tokens), Bcrypt (for password hash)
-- **Image Upload:** Cloudinary for storing and managing uploaded images
-- **Deployment:** Vercel (frontend), Render(backend), MongoDB Atlas (database)
+Keep credentials out of Git and client-side Vite variables. The database must accept connections from the hosting environment. Restrict network access wherever possible. Keep this project's database user separate from other apps.
 
-## Getting Started
+The API stores PDF, PNG and JPEG résumés up to 3 MB inside the application record. Downloads require a signed-in applicant or the employer who owns the job. Public file URLs and Cloudinary credentials are not required. This schema is intended for a fresh database. Legacy Cloudinary records need a separate migration.
 
-To get a local copy up and running follow these simple steps.
+## Local development
 
-### Prerequisites
-
-- Node.js installed on your machine with latest version or v22.2.0 above
-- MongoDB Atlas account (or local MongoDB server)
-- Cloudinary account for image storage
-
-### Installation
-
-1. Clone the repo:
-   ```sh
-   git clone https://github.com/exclusiveabhi/react-job-portal.git
-   ```
-2. Install NPM packages:
-   ```sh
-   cd react-job-portal
-   cd backend
-   npm install
-   cd..
-   cd frontend
-   npm install
-   ```
-3. Set up environment variables:
-   - Create a `config.env` file after creating a `config folder` in the backend directory, containing the following variables:
-   ```env
-   PORT=
-   CLOUDINARY_API_KEY=
-   CLOUDINARY_API_SECRET=
-   CLOUDINARY_CLOUD_NAME=
-   FRONTEND_URL=
-   DB_URL=
-   JWT_SECRET_KEY=
-   JWT_EXPIRE=
-   COOKIE_EXPIRE=
-   ```
-
-   Replace each value with your specific configuration details.
-
-4. Run the application:
-   ```sh
-   npm run dev
-   ```
-5. Open your browser and navigate to `http://localhost:5173` to view the app.
+1. Install Node.js 22 and run `npm install` at the repository root.
+2. Create an untracked `backend/config/config.env` with the two variables above. Use a separate development database.
+3. Run `npm run dev --workspace backend` and `npm run dev --workspace frontend` in separate terminals. Vite proxies API requests to port 4000.
+4. Open http://localhost:5173. Run `npm run build` to build the React frontend.
 
 ## Contributing
 

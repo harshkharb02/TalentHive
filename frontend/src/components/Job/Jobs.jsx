@@ -10,12 +10,12 @@ const Jobs = () => {
   useEffect(() => {
     try {
       axios
-        .get("http://localhost:4000/api/v1/job/getall", {
+        .get("/api/v1/job/getall", {
           withCredentials: true,
         })
         .then((res) => {
           setJobs(res.data);
-        });
+        }).catch(() => setJobs({error:true}));
     } catch (error) {
       console.log(error);
     }
@@ -27,7 +27,9 @@ const Jobs = () => {
   return (
     <section className="jobs page">
       <div className="container">
-        <h1>ALL AVAILABLE JOBS</h1>
+        <h1>Available jobs</h1>
+        {jobs.error && <p>Could not load listings. Please refresh and try again.</p>}
+        {jobs.jobs?.length===0 && <p>No active jobs yet. New openings will appear here when employers post them.</p>}
         <div className="banner">
           {jobs.jobs &&
             jobs.jobs.map((element) => {

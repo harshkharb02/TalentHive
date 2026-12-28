@@ -31,7 +31,7 @@ const PostJob = () => {
     }
     await axios
       .post(
-        "http://localhost:4000/api/v1/job/post",
+        "/api/v1/job/post",
         fixedSalary.length >= 4
           ? {
               title,
@@ -61,9 +61,10 @@ const PostJob = () => {
       )
       .then((res) => {
         toast.success(res.data.message);
+        navigateTo("/job/me");
       })
       .catch((err) => {
-        toast.error(err.response.data.message);
+        toast.error(err.response?.data?.message || "Request failed. Please try again.");
       });
   };
 
@@ -132,7 +133,7 @@ const PostJob = () => {
               type="text"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              placeholder="Location"
+              placeholder="Location (min 20 characters)"
             />
             <div className="salary_wrapper">
               <select
@@ -175,7 +176,7 @@ const PostJob = () => {
               rows="10"
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              placeholder="Job Description"
+              placeholder="Job Description (30–500 characters)"
             />
             <button type="submit">Create Job</button>
           </form>

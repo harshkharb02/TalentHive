@@ -12,5 +12,6 @@ export const isAuthenticated = catchAsyncErrors(async (req, res, next) => {
 
   req.user = await User.findById(decoded.id);
 
+  if (!req.user) return next(new ErrorHandler("Please sign in again.", 401));
   next();
 });

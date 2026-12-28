@@ -25,16 +25,10 @@ const applicationSchema = new mongoose.Schema({
     type: String,
     required: [true, "Please enter your Address!"],
   },
-  resume: {
-    public_id: {
-      type: String, 
-      required: true,
-    },
-    url: {
-      type: String, 
-      required: true,
-    },
-  },
+  job: { type: mongoose.Schema.Types.ObjectId, ref: "Job", required:true },
+  jobTitle: String,
+  resume: { type: Buffer, required: true, select:false },
+  extension: { type: String, enum: ["pdf","png","jpg"], required:true },
   applicantID: {
     user: {
       type: mongoose.Schema.Types.ObjectId,
@@ -61,4 +55,5 @@ const applicationSchema = new mongoose.Schema({
   },
 });
 
+applicationSchema.index({"applicantID.user":1,job:1},{unique:true,partialFilterExpression:{job:{$exists:true}}});
 export const Application = mongoose.model("Application", applicationSchema);

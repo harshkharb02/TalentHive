@@ -22,7 +22,7 @@ const Register = () => {
     e.preventDefault();
     try {
       const { data } = await axios.post(
-        "http://localhost:4000/api/v1/user/register",
+        "/api/v1/user/register",
         { name, phone, email, role, password },
         {
           headers: {
@@ -37,9 +37,10 @@ const Register = () => {
       setPassword("");
       setPhone("");
       setRole("");
+      setUser(data.user);
       setIsAuthorized(true);
     } catch (error) {
-      toast.error(error.response.data.message);
+      toast.error(error.response?.data?.message || "Request failed. Please try again.");
     }
   };
 
@@ -53,10 +54,10 @@ const Register = () => {
       <section className="authPage">
         <div className="container">
           <div className="header">
-            <img src="/careerconnect-black.png" alt="logo" />
+            <strong style={{color:"#245444",fontSize:36,letterSpacing:"-1px"}}>TalentHive</strong>
             <h3>Create a new account</h3>
           </div>
-          <form>
+          <form onSubmit={handleRegister}>
             <div className="inputTag">
               <label>Register As</label>
               <div>
@@ -109,14 +110,14 @@ const Register = () => {
               <div>
                 <input
                   type="password"
-                  placeholder="Enter your password"
+                  placeholder="Password (8–32 characters)"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                 />
                 <RiLock2Fill />
               </div>
             </div>
-            <button type="submit" onClick={handleRegister}>
+            <button type="submit">
               Register
             </button>
             <Link to={"/login"}>Login Now</Link>
